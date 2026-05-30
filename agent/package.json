@@ -1,0 +1,14 @@
+{
+  "name": "arc-clipping-agent",
+  "version": "1.0.0",
+  "description": "Autonomous AI Agent for video clipping using ERC-8183 and ERC-8004",
+  "main": "agent.js",
+  "type": "module",
+  "scripts": {
+    "start": "node agent.js",
+    "register": "node register.js"
+  },
+  "dependencies": {
+    "ethers": "^6.13.0"
+  }
+}

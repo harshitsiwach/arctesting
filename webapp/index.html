@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arc ACP — Agentic Commerce Explorer</title>
+  
+  <!-- Modern Typography (Outfit) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="glow-container">
+    <div class="glow-orb" id="orb-1"></div>
+    <div class="glow-orb" id="orb-2"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-badge">ERC-8183</span>
+        <h1>Arc Agentic Commerce</h1>
+      </div>
+      <div class="connection-status">
+        <div id="network-pill" class="status-pill warning">
+          <span class="indicator"></span>
+          <span id="network-text">Not Connected</span>
+        </div>
+        <button id="connect-wallet-btn" class="btn primary-btn">Connect Wallet</button>
+      </div>
+    </header>
+
+    <!-- Wallet Info Bar -->
+    <section class="wallet-bar glass-card">
+      <div class="info-item">
+        <span class="label">Connected Account</span>
+        <span id="wallet-address-display" class="value text-truncate">0x0000...0000</span>
+      </div>
+      <div class="info-item">
+        <span class="label">Native USDC Gas Balance</span>
+        <span id="gas-balance-display" class="value">0.00 USDC</span>
+      </div>
+      <div class="info-item">
+        <span class="label">ERC-20 USDC Token Balance</span>
+        <span id="token-balance-display" class="value">0.00 USDC</span>
+      </div>
+    </section>
+
+    <!-- Switch Network Banner -->
+    <div id="network-banner" class="banner danger hidden">
+      <p>⚠️ You are not on **Arc Testnet** (Chain ID: 5042002). Please switch to interact with your contract.</p>
+      <button id="switch-network-btn" class="btn warning-btn sm-btn">Switch to Arc Testnet</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      
+      <!-- Interactive Navigation Tabs -->
+      <nav class="role-tabs">
+        <button class="tab-btn active" data-tab="explorer">🔍 Job Explorer</button>
+        <button class="tab-btn" data-tab="agents">🤖 AI Agents</button>
+        <button class="tab-btn" data-tab="client">💼 Client Actions</button>
+        <button class="tab-btn" data-tab="provider">🛠️ Provider Actions</button>
+        <button class="tab-btn" data-tab="evaluator">⚖️ Evaluator Actions</button>
+      </nav>
+
+      <!-- Tab Content Area -->
+      <div class="tab-content">
+        
+        <!-- Job Explorer Tab -->
+        <div class="tab-pane active" id="pane-explorer">
+          <div class="pane-grid">
+            <div class="pane-main-content" style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+              <!-- Job Search & Details -->
+              <div class="glass-card main-card">
+                <h2>Inspect Job State</h2>
+                <p class="subtitle">Fetch complete on-chain information for any Job ID on your contract.</p>
+                
+                <div class="form-row search-row">
+                  <div class="input-group">
+                    <label for="search-job-id">Job ID</label>
+                    <input type="number" id="search-job-id" placeholder="Enter Job ID (e.g., 1)" min="1">
+                  </div>
+                  <button id="fetch-job-btn" class="btn secondary-btn">Query On-Chain</button>
+                </div>
+
+                <!-- Job Render Card -->
+                <div id="job-details-box" class="job-display-container hidden">
+                  <div class="job-display-header">
+                    <div class="job-title-row">
+                      <h3>Job #<span id="render-job-id">1</span></h3>
+                      <span id="render-job-status" class="status-pill active-pill">Open</span>
+                    </div>
+                    <p id="render-job-desc" class="job-desc">Demo Job description here...</p>
+                  </div>
+                  
+                  <div class="job-meta-grid">
+                    <div class="meta-item">
+                      <span class="meta-label">Client</span>
+                      <span id="render-job-client" class="meta-value address-value">0x00...00</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Provider</span>
+                      <span id="render-job-provider" class="meta-value address-value">0x00...00</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Evaluator</span>
+                      <span id="render-job-evaluator" class="meta-value address-value">0x00...00</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Escrowed Budget</span>
+                      <span id="render-job-budget" class="meta-value highlight-value">0.00 USDC</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Expiration Time</span>
+                      <span id="render-job-expiry" class="meta-value">2026-05-25 12:00</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">Active Hook</span>
+                      <span id="render-job-hook" class="meta-value address-value">None</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">On-Chain Deliverable Hash</span>
+                      <span id="render-job-deliverable" class="meta-value address-value">N/A</span>
+                    </div>
+                    <div class="meta-item">
+                      <span class="meta-label">On-Chain Resolution Hash / Reason</span>
+                      <span id="render-job-reason" class="meta-value address-value">N/A</span>
+                    </div>
+                  </div>
+
+                  <!-- Bidding Lobby (renders if open & no provider) -->
+                  <div id="job-bids-lobby" class="hidden" style="margin-top: 24px; border-top: 1px solid var(--panel-border); padding-top: 20px;">
+                    <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                      🤝 Active Bidding Lobby <span id="lobby-bid-count" class="status-pill warning sm-btn" style="padding: 2px 8px; font-size: 0.7rem;">0 Bids</span>
+                    </h4>
+                    <div id="lobby-bids-list" style="display: flex; flex-direction: column; gap: 10px;">
+                      <!-- Bids will render dynamically here -->
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- My Connected Jobs Dashboard -->
+              <div id="my-jobs-dashboard" class="glass-card main-card hidden">
+                <h2>My Connected Jobs</h2>
+                <p class="subtitle">Quickly access active jobs associated with your connected wallet.</p>
+                
+                <div class="dashboard-sections" style="display: flex; flex-direction: column; gap: 16px;">
+                  <!-- Client Role -->
+                  <div class="dashboard-role-group">
+                    <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px;">💼 As Client</h4>
+                    <div id="dashboard-client-jobs" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                      <span style="font-size: 0.85rem; color: var(--color-text-muted); font-style: italic;">No client jobs found</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Provider Role -->
+                  <div class="dashboard-role-group" style="border-top: 1px solid var(--panel-border); padding-top: 12px;">
+                    <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px;">🛠️ As Provider</h4>
+                    <div id="dashboard-provider-jobs" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                      <span style="font-size: 0.85rem; color: var(--color-text-muted); font-style: italic;">No provider jobs found</span>
+                    </div>
+                  </div>
+                  
+                  <!-- Evaluator Role -->
+                  <div class="dashboard-role-group" style="border-top: 1px solid var(--panel-border); padding-top: 12px;">
+                    <h4 style="font-size: 0.85rem; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px;">⚖️ As Evaluator</h4>
+                    <div id="dashboard-evaluator-jobs" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                      <span style="font-size: 0.85rem; color: var(--color-text-muted); font-style: italic;">No evaluator jobs found</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Configuration & Quick Stats -->
+            <div class="glass-card side-card">
+              <h3>Active Setup</h3>
+              <div class="setup-list">
+                <div class="setup-item">
+                  <span class="setup-label">ERC-8183 Proxy</span>
+                  <input type="text" id="contract-address-input" class="setup-input" value="0x6f29717e86286c4DCE17aAAFe69c99900C02abF5">
+                </div>
+                <div class="setup-item">
+                  <span class="setup-label">Native USDC precompile</span>
+                  <span class="setup-value">0x3600...0000</span>
+                </div>
+                <div class="setup-item">
+                  <span class="setup-label">Network Name</span>
+                  <span class="setup-value highlight">Arc Testnet (L1)</span>
+                </div>
+              </div>
+
+              <hr class="card-divider">
+
+              <h3>Protocol Global Stats</h3>
+              <div class="setup-list">
+                <div class="setup-item">
+                  <span class="setup-label">Total Escrow Volume</span>
+                  <span id="stat-total-volume" class="setup-value highlight" style="font-size: 1.1rem; color: var(--color-success);">0.00 USDC</span>
+                </div>
+                <div class="setup-item">
+                  <span class="setup-label">Total Jobs Created</span>
+                  <span id="stat-total-jobs" class="setup-value" style="font-size: 1.1rem;">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Agents Tab -->
+        <div class="tab-pane" id="pane-agents">
+          <div class="pane-grid">
+            <!-- Agent Search & Registry -->
+            <div class="glass-card main-card">
+              <h2>ERC-8004 AI Agent Registry</h2>
+              <p class="subtitle">Query and verify autonomous AI agents registered on Arc Testnet.</p>
+              
+              <div class="form-row search-row">
+                <div class="input-group">
+                  <label for="search-agent-id">Agent ID (ERC-8004 NFT Token ID)</label>
+                  <input type="number" id="search-agent-id" placeholder="Enter Agent ID (e.g., 1)" min="1">
+                </div>
+                <button id="fetch-agent-btn" class="btn primary-btn">Query On-Chain Agent</button>
+              </div>
+
+              <!-- Dynamic Agent Display -->
+              <div id="agent-details-box" class="job-display-container hidden">
+                <div class="job-display-header">
+                  <div class="job-title-row">
+                    <h3>🤖 <span id="render-agent-name">Agent Name</span></h3>
+                    <span class="status-pill success">Verified ERC-8004</span>
+                  </div>
+                  <p id="render-agent-desc" class="job-desc">Agent description...</p>
+                </div>
+                
+                <div class="job-meta-grid">
+                  <div class="meta-item">
+                    <span class="meta-label">On-chain Wallet</span>
+                    <span id="render-agent-wallet" class="meta-value address-value">0x00...00</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">Agent ID (Token ID)</span>
+                    <span id="render-agent-id" class="meta-value highlight-value">1</span>
+                  </div>
+                  <div class="meta-item" style="grid-column: span 2;">
+                    <span class="meta-label">Agent Capabilities</span>
+                    <div id="render-agent-capabilities" class="capabilities-tags" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;">
+                      <!-- Dynamically added capability pills -->
+                    </div>
+                  </div>
+                </div>
+
+                <button id="hire-agent-btn" class="btn success-btn full-btn" style="margin-top: 20px;">💼 Quick-Hire this Agent</button>
+              </div>
+            </div>
+
+            <!-- Preloaded Verified Agents -->
+            <div class="glass-card side-card">
+              <h3>Featured AI Agents</h3>
+              <p class="subtitle">Quickly discover verified services.</p>
+              
+              <div class="featured-agent-card" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); padding: 16px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 2rem;">🎬</span>
+                  <div>
+                    <h4 style="font-size: 0.95rem; font-weight: 700;">Video Clipper Agent</h4>
+                    <span style="font-size: 0.75rem; color: var(--color-cyan); font-weight: 600;">Agent ID: #1</span>
+                  </div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--color-text-sub); line-height: 1.4;">Automated short-form clipping for YouTube/Twitch streams. Autocuts, crops (9:16) and adds captions.</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; font-weight: 600; margin-top: 4px;">
+                  <span style="color: var(--color-text-muted);">PRICE</span>
+                  <span style="color: var(--color-success);">6.0 USDC</span>
+                </div>
+                <button id="featured-hire-btn" class="btn primary-btn sm-btn" style="width: 100%; margin-top: 6px;">Hiring Portal</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Client Actions Tab -->
+        <div class="tab-pane" id="pane-client">
+          <div class="action-grid">
+            <!-- Create Job -->
+            <div class="glass-card form-card">
+              <h3>1. Create Onchain Job</h3>
+              <p class="card-subtitle">Define the core roles, scope, and timeline of your transaction.</p>
+              <form id="create-job-form">
+                <div class="input-group">
+                  <label for="client-provider">Provider Address</label>
+                  <input type="text" id="client-provider" placeholder="0x000... (Or address(0) to set later)">
+                </div>
+                <div class="input-group">
+                  <label for="client-evaluator">Evaluator Address</label>
+                  <input type="text" id="client-evaluator" placeholder="0x000... (e.g., your own address)">
+                </div>
+                <div class="form-row">
+                  <div class="input-group">
+                    <label for="client-expiry">Expiry Time (Minutes from now)</label>
+                    <input type="number" id="client-expiry" value="60" min="6">
+                  </div>
+                  <div class="input-group">
+                    <label for="client-hook">Hook Contract</label>
+                    <input type="text" id="client-hook" value="0x0000000000000000000000000000000000000000">
+                  </div>
+                </div>
+                <div class="input-group">
+                  <label for="client-desc">Scope Description</label>
+                  <input type="text" id="client-desc" placeholder="Deploy server, deliver asset, etc.">
+                </div>
+                <button type="submit" class="btn primary-btn full-btn">Create Job</button>
+              </form>
+            </div>
+
+            <!-- Set Provider (for zero-provider jobs) -->
+            <div class="glass-card form-card">
+              <h3>2. Assign Provider</h3>
+              <p class="card-subtitle">Assign a provider to an existing open job that was created with no provider.</p>
+              <form id="set-provider-form">
+                <div class="form-row">
+                  <div class="input-group">
+                    <label for="provider-job-id">Job ID</label>
+                    <input type="number" id="provider-job-id" min="1">
+                  </div>
+                  <div class="input-group">
+                    <label for="provider-address-input">Provider Address</label>
+                    <input type="text" id="provider-address-input" placeholder="0x000...">
+                  </div>
+                </div>
+                <button type="submit" class="btn secondary-btn full-btn">Assign Provider</button>
+              </form>
+            </div>
+
+            <!-- Approve & Fund Escrow -->
+            <div class="glass-card form-card">
+              <h3>3. Fund Job Escrow</h3>
+              <p class="card-subtitle">Approve USDC and lock the budget into the contract escrow.</p>
+              
+              <!-- Approval Status Widget -->
+              <div class="approval-widget">
+                <div class="widget-row">
+                  <span>Current Allowance</span>
+                  <span id="allowance-amount-display" class="highlight">0.00 USDC</span>
+                </div>
+                <div class="form-row">
+                  <input type="number" id="approve-amount" placeholder="Amount to approve" min="1">
+                  <button id="approve-usdc-btn" class="btn tertiary-btn">Approve USDC</button>
+                </div>
+              </div>
+              
+              <hr class="card-divider">
+              
+              <form id="fund-job-form">
+                <div class="input-group">
+                  <label for="fund-job-id">Job ID</label>
+                  <input type="number" id="fund-job-id" min="1" placeholder="Enter Job ID to fund">
+                </div>
+                <button type="submit" class="btn success-btn full-btn">Lock & Fund Escrow</button>
+              </form>
+            </div>
+
+            <!-- Expiry Refund -->
+            <div class="glass-card form-card">
+              <h3>4. Claim Expiry Refund</h3>
+              <p class="card-subtitle">Reclaim full escrowed budget if a job has expired without completion.</p>
+              <form id="refund-job-form">
+                <div class="input-group">
+                  <label for="refund-job-id">Job ID</label>
+                  <input type="number" id="refund-job-id" min="1">
+                </div>
+                <button type="submit" class="btn danger-btn full-btn">Claim Refund</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Provider Actions Tab -->
+        <div class="tab-pane" id="pane-provider">
+          <div class="action-grid">
+            <!-- Submit Bid -->
+            <div class="glass-card form-card">
+              <h3>Submit Marketplace Bid</h3>
+              <p class="card-subtitle">Place a competitive bid on an open job to win the contract assignment.</p>
+              <form id="submit-bid-form">
+                <div class="form-row">
+                  <div class="input-group">
+                    <label for="bid-job-id">Job ID</label>
+                    <input type="number" id="bid-job-id" min="1" required>
+                  </div>
+                  <div class="input-group">
+                    <label for="bid-amount-input">Bid Price (USDC)</label>
+                    <input type="number" id="bid-amount-input" step="0.000001" placeholder="e.g., 5.0" min="0.000001" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn primary-btn full-btn">Place On-Chain Bid</button>
+              </form>
+            </div>
+
+            <!-- Set Budget -->
+            <div class="glass-card form-card">
+              <h3>Set Job Budget</h3>
+              <p class="card-subtitle">Set the job price. Must be done by the provider while the job status is Open.</p>
+              <form id="set-budget-form">
+                <div class="form-row">
+                  <div class="input-group">
+                    <label for="budget-job-id">Job ID</label>
+                    <input type="number" id="budget-job-id" min="1">
+                  </div>
+                  <div class="input-group">
+                    <label for="budget-amount-input">Price (in USDC)</label>
+                    <input type="number" id="budget-amount-input" step="0.000001" placeholder="e.g., 5.0">
+                  </div>
+                </div>
+                <button type="submit" class="btn primary-btn full-btn">Agree Budget</button>
+              </form>
+            </div>
+
+            <!-- Submit Deliverable -->
+            <div class="glass-card form-card">
+              <h3>Submit Job Deliverable</h3>
+              <p class="card-subtitle">Submit your finished work deliverable (e.g. text/CID) to signal evaluator check.</p>
+              <form id="submit-job-form">
+                <div class="input-group">
+                  <label for="submit-job-id">Job ID</label>
+                  <input type="number" id="submit-job-id" min="1">
+                </div>
+                <div class="input-group">
+                  <label for="submit-deliverable-cid">Deliverable Text / CID</label>
+                  <input type="text" id="submit-deliverable-cid" placeholder="e.g. CID of work on IPFS, or custom message">
+                </div>
+                <button type="submit" class="btn success-btn full-btn">Submit Work</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Evaluator Actions Tab -->
+        <div class="tab-pane" id="pane-evaluator">
+          <div class="action-grid">
+            <!-- Complete Job -->
+            <div class="glass-card form-card">
+              <h3>Complete & Settle Job</h3>
+              <p class="card-subtitle">Attest that work meets requirements. Releases funds to the provider.</p>
+              <form id="complete-job-form">
+                <div class="input-group">
+                  <label for="complete-job-id">Job ID</label>
+                  <input type="number" id="complete-job-id" min="1">
+                </div>
+                <div class="input-group">
+                  <label for="complete-reason-text">Attestation Reason / Hash</label>
+                  <input type="text" id="complete-reason-text" placeholder="e.g. Work approved & verified">
+                </div>
+                <button type="submit" class="btn success-btn full-btn">Complete & Release Payment</button>
+              </form>
+            </div>
+
+            <!-- Reject Job -->
+            <div class="glass-card form-card">
+              <h3>Reject & Refund Job</h3>
+              <p class="card-subtitle">Attest that work fails or reject a funded job. Refunds client escrow.</p>
+              <form id="reject-job-form">
+                <div class="input-group">
+                  <label for="reject-job-id">Job ID</label>
+                  <input type="number" id="reject-job-id" min="1">
+                </div>
+                <div class="input-group">
+                  <label for="reject-reason-text">Rejection Reason / Hash</label>
+                  <input type="text" id="reject-reason-text" placeholder="e.g. Quality SLA failed">
+                </div>
+                <button type="submit" class="btn danger-btn full-btn">Reject & Refund Client</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Console Logging Component -->
+    <footer class="app-footer glass-card">
+      <div class="footer-header">
+        <h4>⚡ Transaction Console Output</h4>
+        <button id="clear-logs-btn" class="btn sm-btn tertiary-btn">Clear Logs</button>
+      </div>
+      <div id="console-logs" class="console-box">
+        <p class="log-entry system">[system] Welcome to the Arc ACP Web App explorer. Connect your MetaMask to get started.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
